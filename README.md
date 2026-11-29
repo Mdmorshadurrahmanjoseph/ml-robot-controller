@@ -1,63 +1,82 @@
-
 # ML Robot Controller
 
-A beginner-friendly machine learning project for robotic
-obstacle-avoidance decisions.
+A beginner-friendly machine learning project for robotic obstacle-avoidance decisions.
 
-## Goal
+## Project Goal
 
-Train a machine learning model to imitate a rule-based
-controller using simulated distance sensor measurements.
+This project trains a machine learning model to imitate a rule-based robot controller using simulated distance sensor measurements.
 
-## Technologies
+The robot receives three sensor inputs:
 
-- Python
-- NumPy
-- Scikit-learn
-- Decision Trees
+- Front distance
+- Left distance
+- Right distance
 
-## Input
-
-Three distance measurements:
-
-- Front
-- Left
-- Right
-
-## Output
-
-One of four actions:
+Based on these inputs, it predicts one of four actions:
 
 - FORWARD
 - LEFT
 - RIGHT
 - STOP
 
-## Run the experiment
+## Technologies Used
 
-Install dependencies:
+- Python
+- NumPy
+- Scikit-learn
+- Matplotlib
+- Git & GitHub
 
-    python -m pip install -r requirements.txt
+## Controller Logic
 
-Run:
+The original rule-based controller is:
 
-    python train_model.py
+- If front >= 40 → FORWARD
+- Else if left < 30 and right < 30 → STOP
+- Else if left > right → LEFT
+- Else → RIGHT
 
-## Evaluation
+## Machine Learning Model
 
-The model is evaluated on held-out simulated observations
-using accuracy, precision, recall and F1-score.
+A `DecisionTreeClassifier` was trained on simulated sensor data generated from the original controller.
 
-## Limitations
+## Dataset
 
-This is a supervised imitation of a simple rule-based
-controller, not a physical robot or validated collision
-avoidance system.
+- Total samples: 3000
+- Training samples: 2400
+- Testing samples: 600
 
-## Future improvements
+## Results
 
-- Decision tree visualization
-- Neural network controller
-- Sensor noise and robustness experiments
-- Robot simulation
-- ROS 2 integration
+- Accuracy: **0.995**
+
+### Classification Report
+
+- FORWARD: precision 1.00, recall 1.00, f1-score 1.00
+- LEFT: precision 1.00, recall 0.97, f1-score 0.98
+- RIGHT: precision 0.97, recall 1.00, f1-score 0.99
+- STOP: precision 1.00, recall 1.00, f1-score 1.00
+
+## Decision Tree Visualization
+
+![Decision Tree](results/decision_tree.png)
+
+## Boundary Case Testing
+
+The trained model was tested on several custom sensor cases and matched the expert controller correctly in all tested examples.
+
+Examples:
+
+- `[40, 20, 20]` → FORWARD
+- `[39, 20, 20]` → STOP
+- `[20, 80, 35]` → LEFT
+- `[20, 35, 80]` → RIGHT
+- `[15, 15, 15]` → STOP
+
+## Future Improvements
+
+- Add noisy sensor experiments
+- Compare Decision Tree with a Neural Network
+- Build a small robot simulation
+- Integrate with ROS 2
+- Extend toward SLAM and robot learning projects
