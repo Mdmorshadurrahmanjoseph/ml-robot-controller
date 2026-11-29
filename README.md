@@ -153,3 +153,26 @@ python train_neural_network.py
 - Visualize the neural network learning process.
 - Implement a 2D robot navigation simulator.
 - Explore ROS 2 integration.
+
+## Model Robustness Comparison
+
+We compared a Decision Tree, a PyTorch neural network, and a rule-based controller under Gaussian sensor noise.
+
+All models were evaluated using the same 600 held-out observations, with 10 noise repetitions per level.
+
+| Noise Standard Deviation | Decision Tree | Neural Network | Rule-Based |
+|---|---|---|---|
+| 0 cm | 99.50% | 99.33% | 100.00% |
+| 2 cm | 97.15% | 97.35% | 97.28% |
+| 5 cm | 94.53% | 94.52% | 94.50% |
+| 10 cm | 87.30% | 87.75% | 87.50% |
+| 20 cm | 77.98% | 77.93% | 77.87% |
+
+### Findings
+
+- All three approaches showed decreasing accuracy as sensor noise increased.
+- The neural network slightly outperformed the alternatives at some noise levels, but the differences were small.
+- The experiment did not establish a clear robustness advantage for either learned model.
+- Future work will investigate noise-augmented training and robot navigation in simulation.
+
+![Model robustness comparison](results/model_comparison.png)
