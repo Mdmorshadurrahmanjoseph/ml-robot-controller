@@ -1,4 +1,7 @@
 
+from sklearn.tree import plot_tree
+import matplotlib.pyplot as plt
+from pathlib import Path
 import numpy as np
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import train_test_split
@@ -55,3 +58,34 @@ new_sensors = np.array([
 
 print("Predicted actions:")
 print(model.predict(new_sensors))
+
+
+# Visualize the trained Decision Tree
+
+
+# Create a folder for experimental results
+results_dir = Path("results")
+results_dir.mkdir(exist_ok=True)
+
+# Draw the first 3 levels of the trained tree
+fig, ax = plt.subplots(figsize=(16, 9))
+
+plot_tree(
+    model,
+    feature_names=["front", "left", "right"],
+    class_names=model.classes_.tolist(),
+    filled=True,
+    rounded=True,
+    max_depth=3,
+    fontsize=9,
+    ax=ax
+)
+
+ax.set_title("Learned Robot Controller - Decision Tree")
+
+# Save the visualization
+output_file = results_dir / "decision_tree.png"
+fig.savefig(output_file, dpi=160, bbox_inches="tight")
+plt.close(fig)
+
+print("Decision tree saved to:", output_file)
