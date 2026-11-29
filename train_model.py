@@ -60,9 +60,6 @@ print("Predicted actions:")
 print(model.predict(new_sensors))
 
 
-# Visualize the trained Decision Tree
-
-
 # Create a folder for experimental results
 results_dir = Path("results")
 results_dir.mkdir(exist_ok=True)
@@ -89,3 +86,27 @@ fig.savefig(output_file, dpi=160, bbox_inches="tight")
 plt.close(fig)
 
 print("Decision tree saved to:", output_file)
+
+
+# Compare the learned model against the original controller
+
+test_cases = np.array([
+    [40, 20, 20],  # Exactly at the forward threshold
+    [39, 20, 20],  # Just below the threshold
+    [20, 80, 35],  # More space to the left
+    [20, 35, 80],  # More space to the right
+    [15, 15, 15]   # Very little space on either side
+])
+
+for sensors in test_cases:
+    front, left, right = sensors
+
+    expert = robot_controller(front, left, right)
+    learned = model.predict([sensors])[0]
+
+    print(
+        f"Sensors: {sensors} | "
+        f"Expert: {expert} | "
+        f"AI: {learned} | "
+        f"Match: {expert == learned}"
+    )
