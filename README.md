@@ -80,3 +80,76 @@ Examples:
 - Build a small robot simulation
 - Integrate with ROS 2
 - Extend toward SLAM and robot learning projects
+
+
+## PyTorch Neural Network Experiment
+
+A fully connected neural network was implemented using PyTorch to learn robot actions from simulated distance sensor measurements.
+
+### Model Architecture
+
+- Input: 3 distance sensors (front, left, right)
+- Hidden layer 1: 16 neurons with ReLU
+- Hidden layer 2: 16 neurons with ReLU
+- Output: 4 robot actions (FORWARD, LEFT, RIGHT, STOP)
+
+Architecture: `3 -> 16 -> 16 -> 4`
+
+### Training Configuration
+
+- Training samples: 2,400
+- Testing samples: 600
+- Optimizer: Adam
+- Learning rate: 0.01
+- Loss function: CrossEntropyLoss
+- Training epochs: 250
+- Input normalization: Divide sensor readings by 100
+
+### Experimental Results
+
+| Model | Test Accuracy |
+|---|---|
+| Decision Tree | 99.50% |
+| PyTorch Neural Network | 99.33% |
+
+The neural network correctly classified 596 of 600 held-out observations.
+
+### Neural Network Training Loss
+
+| Epoch | Loss |
+|---|---|
+| 50 | 0.4883 |
+| 100 | 0.1708 |
+| 150 | 0.0887 |
+| 200 | 0.0507 |
+| 250 | 0.0376 |
+
+The decreasing training loss indicates that the network successfully learned to imitate the rule-based controller.
+
+### Running the Neural Network
+
+Install the existing project dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Install CPU-only PyTorch:
+
+```powershell
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+Run the experiment:
+
+```powershell
+python train_neural_network.py
+```
+
+### Future Work
+
+- Compare neural network and Decision Tree robustness under sensor noise.
+- Analyze prediction errors and confusion matrices.
+- Visualize the neural network learning process.
+- Implement a 2D robot navigation simulator.
+- Explore ROS 2 integration.
