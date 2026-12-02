@@ -7,6 +7,8 @@ physical robotic-arm manipulation or a learned control policy.
 Run: python pick_and_place_simulator.py
 Keys: Space to pause/resume, R to reset.
 """
+import csv
+from pathlib import Path
 
 import heapq
 import math
@@ -135,6 +137,7 @@ def create_robot():
 robot = create_robot()
 trail_x = [robot["x"]]
 trail_y = [robot["y"]]
+demonstrations = []
 
 
 def step_simulation():
@@ -160,6 +163,25 @@ def step_simulation():
         angle_error = (
             desired_heading - robot["heading"] + math.pi
         ) % (2 * math.pi) - math.pi
+
+
+        # Determine the action the expert is about to execute
+        if angle_error > HEADING_TOLERANCE:
+            expert_action = "TURN_LEFT"
+
+        elif angle_error < -HEADING_TOLERANCE:
+            expert_action = "TURN_RIGHT"
+
+        else:
+            expert_action = "FORWARD"
+
+        # Store the observation and correct action
+        demonstrations.append({
+            "heading_error": angle_error,
+            "waypoint_distance": distance,
+            "action": expert_action
+        })
+
 
         # Rotate before moving toward the waypoint
         if abs(angle_error) > HEADING_TOLERANCE:
@@ -213,6 +235,43 @@ def step_simulation():
             f"TASK COMPLETED | Moves: {robot['steps']} | "
             f"Distance: {robot['distance']:.0f} cm"
         )
+        save_demonstrations()
+
+def save_demonstrations():
+
+    if not demonstrations:
+        return
+
+    data_dir = Path("data")
+    data_dir.mkdir(exist_ok=True)
+
+    filename = data_dir / "expert_demonstrations.csv"
+
+    # Append successful demonstrations to the dataset
+    file_exists = filename.exists()
+
+    with open(filename, "a", newline="") as file:
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=[
+                "heading_error",
+                "waypoint_distance",
+                "action"
+            ]
+        )
+
+        if not file_exists or filename.stat().st_size == 0:
+            writer.writeheader()
+
+        writer.writerows(demonstrations)
+
+    print(
+        f"Saved {len(demonstrations)} "
+        f"demonstrations to {filename}"
+    )
+
+    demonstrations.clear()
 
 
 # 2. Matplotlib view
@@ -273,6 +332,8 @@ def on_key(event):
 
     global START, OBJECT
 
+    demonstrations.clear()
+    
     if event.key == " ":
         robot["paused"] = not robot["paused"]
 
